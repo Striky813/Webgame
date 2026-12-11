@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游戏详情 · 多人游戏平台</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>多人游戏平台</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" href="/">游戏大厅</a>
+      </nav>
+      <div class="topbar-right" data-auth-slot></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back-link" href="/">← 返回游戏大厅</a>
+
+    <section id="detail" class="detail hidden">
+      <div class="detail-head">
+        <img class="detail-cover" id="detail-cover" alt="" />
+        <div class="detail-info">
+          <span class="badge" id="detail-type"></span>
+          <h1 id="detail-name"></h1>
+          <p id="detail-summary" class="detail-summary"></p>
+          <dl class="detail-meta">
+            <div><dt>人数</dt><dd id="detail-players"></dd></div>
+            <div><dt>版本</dt><dd id="detail-version"></dd></div>
+            <div><dt>状态</dt><dd id="detail-status"></dd></div>
+          </dl>
+          <div class="detail-tags" id="detail-tags"></div>
+          <div class="detail-actions">
+            <span class="hint" id="play-hint"></span>
+          </div>
+        </div>
+      </div>
+
+      <section class="rooms-section" id="rooms-section">
+        <div class="section-head">
+          <h2>房间</h2>
+          <span class="muted" id="room-count"></span>
+        </div>
+        <div class="room-list" id="room-list"></div>
+        <p class="room-empty-muted" id="room-list-empty">还没有房间，创建一个把房间号发给朋友。</p>
+        <div class="room-create">
+          <button class="btn btn-primary" id="create-room-btn" type="button">创建房间</button>
+          <span class="muted" id="create-hint"></span>
+        </div>
+      </section>
+    </section>
+
+    <section id="detail-loading" class="state">
+      <p class="state-text">加载中…</p>
+    </section>
+
+    <section id="detail-error" class="state state-error hidden">
+      <p class="state-title">找不到这个游戏</p>
+      <p class="state-text">链接可能已失效，或者游戏已被移除。</p>
+      <a class="btn" href="/">返回大厅</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>多人游戏平台</span>
+      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/detail.js"></script>
+</body>
+</html>

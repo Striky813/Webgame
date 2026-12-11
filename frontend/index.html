@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游戏大厅 · 多人游戏平台</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>多人游戏平台</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link is-active" href="/">游戏大厅</a>
+      </nav>
+      <div class="topbar-right" data-auth-slot></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>游戏大厅</h1>
+      <p>选一款游戏，创建房间，把房间号发给朋友就能一起玩。</p>
+      <div class="hero-actions hidden" id="guest-actions">
+        <a class="btn btn-primary" href="/register.html">注册账号</a>
+        <a class="btn" href="/login.html">登录</a>
+        <span class="hero-hint">注册后即可创建房间、保存资料</span>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="all-games-title">
+      <div class="section-head">
+        <h2 id="all-games-title">全部游戏</h2>
+        <span class="muted" id="game-count"></span>
+      </div>
+
+      <div class="game-grid" id="game-grid" aria-busy="true">
+        <article class="game-card skeleton" aria-hidden="true"></article>
+        <article class="game-card skeleton" aria-hidden="true"></article>
+      </div>
+
+      <div class="state hidden" id="game-empty">
+        <p class="state-title">还没有游戏</p>
+        <p class="state-text">把一个游戏文件夹放进 <code>backend/games/</code> 并重启服务，它就会出现在这里。</p>
+      </div>
+
+      <div class="state state-error hidden" id="game-error">
+        <p class="state-title">加载失败</p>
+        <p class="state-text" id="game-error-text">无法连接服务器，请稍后重试。</p>
+        <button class="btn" type="button" id="retry-btn">重新加载</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>
+        <span class="health-dot" id="health-dot" data-state="pending"></span>
+        <span id="footer-status">正在检查服务状态…</span>
+      </span>
+      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+    </div>
+  </footer>
+
+  <template id="game-card-tpl">
+    <article class="game-card">
+      <a class="game-cover" href="#">
+        <img alt="" loading="lazy" />
+        <span class="game-status"></span>
+      </a>
+      <div class="game-body">
+        <div class="game-title-row">
+          <h3 class="game-title"></h3>
+          <span class="game-players"></span>
+        </div>
+        <p class="game-summary"></p>
+        <div class="game-foot">
+          <span class="badge game-type"></span>
+          <span class="game-online"></span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="/assets/js/lobby.js"></script>
+</body>
+</html>

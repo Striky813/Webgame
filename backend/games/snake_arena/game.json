@@ -1,0 +1,13 @@
+{
+  "slug": "snake_arena",
+  "name": "贪吃蛇大作战",
+  "summary": "多人同场竞技的经典贪吃蛇：吃光点变长，撞墙或撞到别人就出局，活到最后的人获胜。",
+  "type": "2D 竞技",
+  "cover": "/games/snake_arena/assets/cover.svg",
+  "version": "1.0.0",
+  "min_players": 2,
+  "max_players": 6,
+  "status": "available",
+  "tags": ["多人", "竞技", "经典"],
+  "order": 10
+}

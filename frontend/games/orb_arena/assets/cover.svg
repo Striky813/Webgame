@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="光球竞技场封面">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0f24"/>
+      <stop offset=".62" stop-color="#121a3a"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2750"/>
+      <stop offset="1" stop-color="#0a0f20"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".28" stop-color="#9fd8ff"/>
+      <stop offset=".62" stop-color="#4a7dff"/>
+      <stop offset="1" stop-color="#4a7dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#6ea8ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#6ea8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8f1ff"/>
+      <stop offset="1" stop-color="#8fa8cc"/>
+    </linearGradient>
+    <linearGradient id="bot2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd7a8"/>
+      <stop offset="1" stop-color="#c98f5e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#sky)"/>
+
+  <!-- 星空 -->
+  <g fill="#dfe9ff" opacity=".85">
+    <circle cx="120" cy="70" r="1.6"/>
+    <circle cx="230" cy="120" r="1.2"/>
+    <circle cx="330" cy="60" r="1.8"/>
+    <circle cx="520" cy="90" r="1.3"/>
+    <circle cx="610" cy="50" r="1.6"/>
+    <circle cx="700" cy="120" r="1.1"/>
+    <circle cx="420" cy="140" r="1"/>
+    <circle cx="60" cy="160" r="1.2"/>
+  </g>
+
+  <!-- 地面 -->
+  <path d="M0 300 H800 V450 H0 Z" fill="url(#floor)"/>
+  <path d="M0 300 H800" stroke="#3f5fa8" stroke-width="2" opacity=".8"/>
+
+  <!-- 透视网格 -->
+  <g stroke="#3b63b8" stroke-width="1" opacity=".5">
+    <path d="M400 300 L60 450"/>
+    <path d="M400 300 L190 450"/>
+    <path d="M400 300 L320 450"/>
+    <path d="M400 300 L480 450"/>
+    <path d="M400 300 L610 450"/>
+    <path d="M400 300 L740 450"/>
+    <path d="M0 330 H800"/>
+    <path d="M0 366 H800"/>
+    <path d="M0 412 H800"/>
+  </g>
+
+  <!-- 光球 -->
+  <circle cx="540" cy="210" r="120" fill="url(#orbHalo)"/>
+  <circle cx="540" cy="210" r="66" fill="url(#orbHalo)"/>
+  <circle cx="540" cy="210" r="30" fill="url(#orb)"/>
+
+  <!-- 玩家 1 -->
+  <g transform="translate(250 292)">
+    <path d="M-26 0 L0 -46 L26 0 Z" fill="url(#bot)" opacity=".95"/>
+    <path d="M-16 0 L0 -28 L16 0 Z" fill="#4a7dff" opacity=".5"/>
+    <circle cx="0" cy="-40" r="10" fill="url(#bot)"/>
+  </g>
+
+  <!-- 玩家 2 -->
+  <g transform="translate(360 318)">
+    <path d="M-22 0 L0 -40 L22 0 Z" fill="url(#bot2)" opacity=".95"/>
+    <circle cx="0" cy="-34" r="9" fill="url(#bot2)"/>
+  </g>
+
+  <!-- 地面反光 -->
+  <ellipse cx="540" cy="392" rx="140" ry="26" fill="#4a7dff" opacity=".14"/>
+</svg>

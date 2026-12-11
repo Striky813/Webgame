@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 多人游戏平台</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>多人游戏平台</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" href="/">游戏大厅</a>
+      </nav>
+      <div class="topbar-right" data-auth-slot></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="auth-panel">
+      <h1>登录</h1>
+      <p class="auth-sub">登录后可以创建房间、和好友一起游戏。</p>
+
+      <form id="login-form" novalidate>
+        <label class="field">
+          <span>用户名</span>
+          <input name="username" autocomplete="username" maxlength="20" required />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input name="password" type="password" autocomplete="current-password" maxlength="72" required />
+        </label>
+
+        <p class="form-error hidden" id="form-error" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit" id="submit-btn">登录</button>
+      </form>
+
+      <p class="auth-alt">还没有账号？<a href="/register.html">注册一个</a></p>
+      <p class="auth-alt muted">不登录也可以在大厅浏览游戏。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>多人游戏平台</span>
+      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/login.js"></script>
+</body>
+</html>

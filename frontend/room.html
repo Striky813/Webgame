@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>房间 · 多人游戏平台</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>多人游戏平台</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" href="/">游戏大厅</a>
+      </nav>
+      <div class="topbar-right" data-auth-slot></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="room-error" class="state state-error hidden">
+      <p class="state-title" id="room-error-title">房间不可用</p>
+      <p class="state-text" id="room-error-text"></p>
+      <a class="btn" href="/">返回大厅</a>
+    </div>
+
+    <section id="room-view" class="hidden">
+      <div class="room-head">
+        <div>
+          <a class="back-link" id="back-link" href="/">← 返回游戏</a>
+          <h1 id="room-title">房间</h1>
+          <p class="muted room-sub">
+            房间号 <strong class="room-code" id="room-code">------</strong>
+          </p>
+        </div>
+        <div class="room-head-actions">
+          <span class="status-pill" id="room-status">等待中</span>
+          <button class="btn btn-sm" type="button" id="copy-btn">复制邀请链接</button>
+          <button class="btn btn-sm btn-ghost" type="button" id="leave-btn">离开房间</button>
+        </div>
+      </div>
+
+      <div class="conn-banner hidden" id="conn-banner">
+        <span id="conn-text">连接已断开，正在重连…</span>
+        <button class="btn btn-sm" type="button" id="reconnect-btn">立即重连</button>
+      </div>
+
+      <div class="room-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>玩家</h2>
+            <span class="muted" id="player-count">0/0</span>
+          </div>
+          <ul class="player-list" id="player-list"></ul>
+
+          <div class="room-actions">
+            <button class="btn btn-primary" type="button" id="start-btn" disabled>开始游戏</button>
+            <span class="hint" id="start-hint"></span>
+          </div>
+        </section>
+
+        <section class="panel chat-panel">
+          <div class="panel-head">
+            <h2>聊天</h2>
+            <span class="muted" id="conn-state">连接中…</span>
+          </div>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <form class="chat-form" id="chat-form" autocomplete="off">
+            <input id="chat-input" maxlength="200" placeholder="说点什么…" aria-label="聊天内容" />
+            <button class="btn btn-sm btn-primary" type="submit" id="chat-send">发送</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="game-stage hidden" id="game-stage">
+        <div class="game-toolbar">
+          <span class="status-pill" data-status="playing" id="game-status">游戏中</span>
+          <span class="muted" id="game-hint">方向键 / WASD 控制方向</span>
+          <button class="btn btn-sm btn-ghost" type="button" id="exit-game-btn" hidden>返回房间</button>
+        </div>
+        <div class="game-container" id="game-container">
+          <div class="game-result hidden" id="game-result">
+            <div class="game-result-card">
+              <h2 id="result-title">本局结束</h2>
+              <ol class="result-list" id="result-list"></ol>
+              <div class="result-actions">
+                <button class="btn btn-primary" type="button" id="play-again-btn" hidden>再来一局</button>
+                <button class="btn" type="button" id="back-room-btn">返回房间</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>多人游戏平台</span>
+      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/room.js"></script>
+</body>
+</html>

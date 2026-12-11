@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="贪吃蛇大作战封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f2033"/>
+      <stop offset="1" stop-color="#080d15"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1b2c42" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="snakeA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#24c997"/>
+      <stop offset="1" stop-color="#63ffd4"/>
+    </linearGradient>
+    <linearGradient id="snakeB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a45cff"/>
+      <stop offset="1" stop-color="#ff7ad9"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="70%">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".55"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)" opacity=".85"/>
+
+  <!-- 光点食物 -->
+  <g filter="url(#glow)">
+    <circle cx="470" cy="150" r="7" fill="#ffd166"/>
+    <circle cx="640" cy="300" r="6" fill="#ff8fab"/>
+    <circle cx="250" cy="110" r="5" fill="#8ce2ff"/>
+    <circle cx="380" cy="330" r="6" fill="#c6ff8c"/>
+  </g>
+
+  <!-- 绿色蛇 -->
+  <g filter="url(#glow)" fill="url(#snakeA)">
+    <rect x="88"  y="292" width="30" height="30" rx="8"/>
+    <rect x="122" y="292" width="30" height="30" rx="8"/>
+    <rect x="156" y="292" width="30" height="30" rx="8"/>
+    <rect x="190" y="292" width="30" height="30" rx="8"/>
+    <rect x="190" y="258" width="30" height="30" rx="8"/>
+    <rect x="224" y="258" width="30" height="30" rx="8"/>
+    <rect x="258" y="258" width="30" height="30" rx="8"/>
+    <rect x="292" y="258" width="30" height="30" rx="8"/>
+    <rect x="326" y="258" width="30" height="30" rx="8"/>
+  </g>
+  <g>
+    <circle cx="338" cy="266" r="4.5" fill="#082018"/>
+    <circle cx="340" cy="280" r="4.5" fill="#082018"/>
+  </g>
+
+  <!-- 紫色蛇 -->
+  <g filter="url(#glow)" fill="url(#snakeB)">
+    <rect x="676" y="128" width="30" height="30" rx="8"/>
+    <rect x="642" y="128" width="30" height="30" rx="8"/>
+    <rect x="608" y="128" width="30" height="30" rx="8"/>
+    <rect x="608" y="162" width="30" height="30" rx="8"/>
+    <rect x="574" y="162" width="30" height="30" rx="8"/>
+    <rect x="540" y="162" width="30" height="30" rx="8"/>
+    <rect x="506" y="162" width="30" height="30" rx="8"/>
+  </g>
+  <g>
+    <circle cx="686" cy="136" r="4.5" fill="#1c0a2c"/>
+    <circle cx="684" cy="150" r="4.5" fill="#1c0a2c"/>
+  </g>
+
+  <rect width="800" height="450" fill="url(#vignette)"/>
+</svg>

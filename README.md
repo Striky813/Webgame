@@ -1,0 +1,101 @@
+# 多人游戏平台
+
+> 分阶段开发中。当前完成 **第一阶段：基础环境骨架**，可通过 Docker 一键启动，尚未包含游戏功能。
+
+## 当前已实现
+
+- Docker Compose 三容器：Nginx / FastAPI (Python 3.12) / MySQL 8.4 LTS
+- Nginx 统一入口：静态文件、`/api/` 反向代理、`/ws` WebSocket 代理、静态资源缓存、gzip
+- Alembic 数据库迁移（`users`、`user_sessions`、`games`）
+- 健康检查：`/api/health`、`/api/health/db`、`/api/ping`
+- **游戏注册系统**：启动时扫描 `backend/games/*/game.json`，校验后注册并同步到 MySQL，坏配置只跳过不崩溃
+- **游戏大厅**：卡片列表、封面、类型/人数/状态、骨架屏、空态与错误重试，桌面端与移动端适配
+- **游戏详情页**：按 slug 展示封面、简介、版本、标签（暂为开发中状态）
+- **用户系统**：注册 / 登录 / 退出、Argon2id 密码哈希、HttpOnly + SameSite 会话 Cookie、游客只读浏览、昵称与预设头像、修改密码、登录限流、CSRF 校验
+- **房间系统**：创建 / 加入 / 离开 / 解散、6 位房间号、人数上限、房主与转让、断线重连（60 秒宽限）、空房 10 分钟回收、房间列表与邀请链接
+- **WebSocket 实时通信**：连接绑定房间（无法伪造房间号跨房广播）、玩家进出/断线广播、房间内聊天与限流、心跳与自动重连
+- **游戏插件机制**：`backend/games/<slug>/plugin.py` 提供生命周期接口，每房间独立状态，异常隔离；前端模块 `mount / onMessage / unmount`
+- **示例游戏《贪吃蛇大作战》**：服务器权威判定（移动、碰撞、计分、胜负）、120 秒对局、实时状态同步、结算与再来一局
+- 登录页 / 注册页 / 个人资料页 / 房间页，顶栏随登录状态切换，游戏详情页可管理房间
+- MySQL 使用 Docker Volume 持久化，重启后数据保留
+
+## 快速启动
+
+```powershell
+cd game-platform
+Copy-Item .env.example .env
+# 编辑 .env，必填 SECRET_KEY / MYSQL_ROOT_PASSWORD / MYSQL_PASSWORD
+docker compose up -d --build
+docker compose ps
+```
+
+- 访问平台：<http://localhost:8080/>
+- API 文档：<http://localhost:8080/api/docs>
+- 游戏注册说明见 [docs/02-游戏注册与大厅.md](docs/02-游戏注册与大厅.md)
+
+> 端口默认 **8080**（Windows 上 80 常被 Hyper-V 保留）。需要换端口请改 `.env` 的 `HTTP_PORT`。
+> 国内网络构建失败的解决办法见 [docs/01-基础部署与排错.md](docs/01-基础部署与排错.md)。
+
+## 目录结构
+
+```
+game-platform/
+├── docker-compose.yml      # 三容器编排
+├── .env.example            # 环境变量模板（复制为 .env）
+├── backend/                # FastAPI 后端
+│   ├── app/
+│   │   ├── main.py         # 应用入口（挂载路由、启动时注册游戏）
+│   │   ├── config.py       # 配置（统一从环境变量读取）
+│   │   ├── db.py           # 数据库引擎与会话
+│   │   ├── deps.py         # 依赖：当前用户、客户端 IP
+│   │   ├── api/            # 接口：health / meta / games / auth / users
+│   │   ├── core/           # 密码、会话、限流
+│   │   ├── games/          # 游戏注册表（扫描 + 校验 + 同步数据库）
+│   │   ├── rooms/          # 房间管理器、房间模型、WebSocket 网关
+│   │   ├── schemas/        # 请求/响应模型
+│   │   └── models/         # ORM 模型：user / session / game
+│   ├── games/              # 游戏目录，每款游戏一个子文件夹
+│   │   ├── snake_arena/    # game.json + plugin.py（服务器权威逻辑）
+│   │   └── orb_arena/game.json
+│   ├── frontend/games/snake_arena/  # 前端游戏模块 game.js
+│   ├── alembic/            # 数据库迁移
+│   ├── entrypoint.sh       # 等库 -> 迁移 -> 启动
+│   └── Dockerfile
+├── frontend/               # 原生 HTML/CSS/JS 前端
+│   ├── index.html          # 游戏大厅
+│   ├── game.html           # 游戏详情
+│   ├── login.html          # 登录
+│   ├── register.html       # 注册
+│   ├── profile.html        # 个人资料
+│   ├── room.html           # 房间（玩家列表 + 聊天 + 邀请链接）
+│   ├── assets/             # 全站样式、脚本、占位图
+│   └── games/<slug>/       # 各游戏自己的素材与前端模块
+├── nginx/                  # Nginx 配置与镜像
+├── docs/                   # 部署、排错、新增游戏、用户系统文档
+└── scripts/                # 开发辅助脚本（截图、接口测试）
+```
+
+## 常用命令
+
+```powershell
+docker compose ps                 # 查看状态
+docker compose logs -f api        # 查看 API 日志
+docker compose restart            # 重启全部
+docker compose down               # 停止并删除容器（保留数据）
+docker compose down -v            # 连同数据库数据一起删除（谨慎）
+```
+
+## 后续阶段
+
+| 阶段 | 内容 | 状态 |
+| --- | --- | --- |
+| 1 | Docker / Nginx / FastAPI / MySQL 基础环境 | ✅ 已完成 |
+| 2 | 游戏注册系统与游戏大厅（列表 + 详情） | ✅ 已完成 |
+| 3 | 用户系统：注册、登录、退出、游客、资料 | ✅ 已完成 |
+| 4 | 房间系统与 WebSocket 实时通信 | ✅ 已完成 |
+| 5 | 游戏插件注册、加载、生命周期 | ✅ 已完成 |
+| 6 | 2D 示例游戏（贪吃蛇，服务器权威） | ✅ 已完成 |
+| 7 | Three.js 3D 支持与 3D 示例游戏 | 待开始 |
+| 8 | 安全加固、完整测试、部署与维护文档 | 待开始 |
+
+详细说明见 `docs/`：基础部署与排错、游戏注册与大厅、用户系统、房间与 WebSocket、游戏插件与贪吃蛇。

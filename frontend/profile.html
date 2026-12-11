@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的资料 · 多人游戏平台</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>多人游戏平台</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" href="/">游戏大厅</a>
+      </nav>
+      <div class="topbar-right" data-auth-slot></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="guest-panel" class="auth-panel hidden">
+      <h1>需要登录</h1>
+      <p class="auth-sub">登录后才能查看和修改个人资料。</p>
+      <a class="btn btn-primary btn-block" href="/login.html?next=%2Fprofile.html">去登录</a>
+    </section>
+
+    <section id="profile" class="hidden">
+      <div class="profile-head">
+        <span id="profile-avatar"></span>
+        <div>
+          <h1 id="profile-title">—</h1>
+          <p class="muted" id="profile-username"></p>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <form class="panel" id="profile-form" novalidate>
+          <h2>基本资料</h2>
+
+          <label class="field">
+            <span>昵称</span>
+            <input name="nickname" maxlength="20" required />
+          </label>
+
+          <div class="field">
+            <span>头像</span>
+            <div class="avatar-picker" id="avatar-picker"></div>
+          </div>
+
+          <p class="form-error hidden" id="profile-error" role="alert"></p>
+          <p class="form-ok hidden" id="profile-ok"></p>
+          <button class="btn btn-primary" type="submit" id="save-btn">保存资料</button>
+        </form>
+
+        <div class="panel">
+          <h2>账号信息</h2>
+          <dl class="info-list">
+            <div><dt>用户名</dt><dd id="info-username">—</dd></div>
+            <div><dt>注册时间</dt><dd id="info-created">—</dd></div>
+            <div><dt>上次登录</dt><dd id="info-last-login">—</dd></div>
+          </dl>
+          <button class="btn btn-ghost" type="button" id="logout-btn">退出登录</button>
+        </div>
+      </div>
+
+      <form class="panel" id="password-form" novalidate>
+        <h2>修改密码</h2>
+        <div class="field-row">
+          <label class="field">
+            <span>当前密码</span>
+            <input name="current_password" type="password" autocomplete="current-password" maxlength="72" required />
+          </label>
+          <label class="field">
+            <span>新密码</span>
+            <input name="new_password" type="password" autocomplete="new-password" maxlength="72" required />
+          </label>
+        </div>
+        <p class="field-hint">6–72 位英文、数字或符号，不能包含中文。修改后其它设备的登录会失效。</p>
+        <p class="form-error hidden" id="password-error" role="alert"></p>
+        <p class="form-ok hidden" id="password-ok"></p>
+        <button class="btn btn-ghost" type="submit" id="password-btn">更新密码</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>多人游戏平台</span>
+      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/profile.js"></script>
+</body>
+</html>
