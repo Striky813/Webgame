@@ -202,6 +202,7 @@ class RoomManager:
         room.results = None
         room.plugin_errors = 0
         room.status = "playing"
+        room.started_at = time.monotonic()
         room.last_active = time.monotonic()
 
         await self.broadcast(room, {"type": "game_started", "game": room.game_slug})
@@ -225,6 +226,22 @@ class RoomManager:
         await self.broadcast(room, {"type": "game_over", "results": results, "reason": reason})
         if room.plugin is not None and room.ctx is not None:
             await self._call(room, room.plugin.on_finish, room.ctx, room.state, results, label="on_finish")
+
+        # 结果入库放到线程里，失败也不影响对局结束
+        if results:
+            elapsed = time.monotonic() - room.started_at if room.started_at else 0
+            duration = max(1, int(elapsed))
+            from app.services.records import record_results
+
+            asyncio.create_task(
+                asyncio.to_thread(
+                    record_results,
+                    game_slug=room.game_slug,
+                    room_id=room.id,
+                    results=results,
+                    duration_seconds=duration,
+                )
+            )
         logger.info("房间 %s 本局结束（%s）", room.id, reason)
 
     async def handle_game_message(self, room: Room, player: RoomPlayer, data: dict) -> None:

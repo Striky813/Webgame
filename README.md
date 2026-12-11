@@ -17,6 +17,7 @@
 - **游戏插件机制**：`backend/games/<slug>/plugin.py` 提供生命周期接口，每房间独立状态，异常隔离；前端模块 `mount / onMessage / unmount`
 - **示例游戏《贪吃蛇大作战》**：服务器权威判定（移动、碰撞、计分、胜负）、120 秒对局、实时状态同步、结算与再来一局
 - **3D 示例《光球竞技场》**：Three.js（本地内置，不依赖 CDN）、GLTF 模型加载、20Hz 位置同步 + 客户端插值、第三人称相机、内置延迟显示
+- **战绩系统**：对局结束写入 MySQL（胜负、得分、时长），个人页展示对局数/胜场/总分/时长与最近对局
 - 登录页 / 注册页 / 个人资料页 / 房间页，顶栏随登录状态切换，游戏详情页可管理房间
 - MySQL 使用 Docker Volume 持久化，重启后数据保留
 
@@ -68,7 +69,19 @@ docker compose up -d --build
 | `scripts/prepull-images.sh` | 国内环境通过镜像站补齐基础镜像 |
 | `scripts/fetch_three.py` | 下载并本地化 Three.js（`frontend/vendor/three/`） |
 | `scripts/generate_player_glb.py` | 生成 3D 小人的 GLB 模型 |
-| `scripts/test_auth.py` / `test_rooms.py` / `test_snake.py` / `test_orb.py` | 接口与游戏回归测试 |
+| `scripts/test_auth.py` / `test_rooms.py` / `test_snake.py` / `test_orb.py` / `test_records.py` | 接口与游戏回归测试 |
+
+## 测试
+
+| 脚本 | 覆盖 | 用例数 |
+| --- | --- | --- |
+| `test_auth.py` | 注册、登录、Cookie、资料、改密、限流、CSRF | 27 |
+| `test_rooms.py` | 房间生命周期、广播、隔离、断线重连、开局 | 24 |
+| `test_snake.py` | 贪吃蛇开局、输入、碰撞、结算、再来一局 | 15 |
+| `test_orb.py` | 3D 位置同步、朝向、距离、ping | 10 |
+| `test_records.py` | 战绩写入、统计、历史 | 10 |
+
+运行方式见各脚本顶部注释（`test_auth.py` 在宿主机跑，其余在 api 容器内跑）。
 
 ## 目录结构
 
@@ -131,6 +144,6 @@ docker compose down -v            # 连同数据库数据一起删除（谨慎�
 | 5 | 游戏插件注册、加载、生命周期 | ✅ 已完成 |
 | 6 | 2D 示例游戏（贪吃蛇，服务器权威） | ✅ 已完成 |
 | 7 | Three.js 3D 支持与 3D 示例游戏 | ✅ 已完成 |
-| 8 | 安全加固、完整测试、部署与维护文档 | 待开始 |
+| 8 | 战绩入库、安全加固、完整测试与文档 | ✅ 已完成 |
 
-详细说明见 `docs/`：基础部署与排错、游戏注册与大厅、用户系统、房间与 WebSocket、游戏插件与贪吃蛇、服务器部署与更新、3D 与 Three.js。
+详细说明见 `docs/`：基础部署与排错、游戏注册与大厅、用户系统、房间与 WebSocket、游戏插件与贪吃蛇、服务器部署与更新、3D 与 Three.js、安全与维护。

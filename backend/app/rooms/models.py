@@ -55,6 +55,7 @@ class Room:
     max_players: int
     status: str = "waiting"  # waiting / playing / finished
     created_at: float = field(default_factory=time.monotonic)
+    started_at: float | None = None
     last_active: float = field(default_factory=time.monotonic)
     players: dict[int, RoomPlayer] = field(default_factory=dict)
     chat: list[dict] = field(default_factory=list)

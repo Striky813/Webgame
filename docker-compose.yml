@@ -37,7 +37,7 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-development}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
       SECRET_KEY: ${SECRET_KEY:?请在 .env 中设置 SECRET_KEY}
       DB_HOST: mysql
       DB_PORT: "3306"

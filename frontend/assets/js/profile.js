@@ -1,4 +1,4 @@
-import { apiSend } from "./api.js";
+import { apiGet, apiSend } from "./api.js";
 import {
   AVATAR_KEYS,
   createAvatar,
@@ -28,6 +28,12 @@ const els = {
   passwordError: document.querySelector("#password-error"),
   passwordOk: document.querySelector("#password-ok"),
   passwordBtn: document.querySelector("#password-btn"),
+  statGames: document.querySelector("#stat-games"),
+  statWins: document.querySelector("#stat-wins"),
+  statScore: document.querySelector("#stat-score"),
+  statTime: document.querySelector("#stat-time"),
+  historyList: document.querySelector("#history-list"),
+  historyEmpty: document.querySelector("#history-empty"),
 };
 
 const state = { user: null, avatar: "default" };
@@ -145,6 +151,55 @@ els.passwordForm.addEventListener("submit", async (event) => {
 
 els.logoutBtn.addEventListener("click", () => logout());
 
+async function loadRecords() {
+  try {
+    const [stats, history] = await Promise.all([
+      apiGet("/api/users/me/stats"),
+      apiGet("/api/users/me/history?limit=10"),
+    ]);
+
+    els.statGames.textContent = String(stats.games_played ?? 0);
+    els.statWins.textContent = String(stats.wins ?? 0);
+    els.statScore.textContent = String(stats.total_score ?? 0);
+    const seconds = stats.total_seconds ?? 0;
+    els.statTime.textContent =
+      seconds < 60
+        ? `${seconds} 秒`
+        : seconds < 3600
+          ? `${Math.round(seconds / 60)} 分钟`
+          : `${(seconds / 3600).toFixed(1)} 小时`;
+
+    els.historyList.replaceChildren();
+    els.historyEmpty.classList.toggle("hidden", history.length > 0);
+
+    for (const row of history) {
+      const item = document.createElement("li");
+      item.className = "history-item";
+
+      const name = document.createElement("span");
+      name.className = "history-game";
+      name.textContent = row.game_name || row.game_slug;
+
+      const result = document.createElement("span");
+      result.className = `badge ${row.result === "win" ? "badge-win" : "badge-lose"}`;
+      result.textContent = row.result === "win" ? "胜" : "负";
+
+      const score = document.createElement("span");
+      score.className = "history-score";
+      score.textContent = `得分 ${row.score}`;
+
+      const time = document.createElement("span");
+      time.className = "history-time";
+      time.textContent = formatTime(row.created_at);
+
+      item.append(name, result, score, time);
+      els.historyList.append(item);
+    }
+  } catch (err) {
+    console.error("[profile] 战绩加载失败", err);
+  }
+}
+
 async function main() {
   const user = await initTopbar();
   if (!user) {
@@ -153,6 +208,7 @@ async function main() {
   }
   els.profile.classList.remove("hidden");
   fill(user);
+  loadRecords();
 }
 
 main();

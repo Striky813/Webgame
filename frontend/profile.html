@@ -83,6 +83,32 @@
         <p class="form-ok hidden" id="password-ok"></p>
         <button class="btn btn-ghost" type="submit" id="password-btn">更新密码</button>
       </form>
+
+      <section class="panel" id="stats-panel">
+        <h2>战绩</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <b class="stat-value" id="stat-games">0</b>
+            <span class="stat-label">对局</span>
+          </div>
+          <div class="stat">
+            <b class="stat-value" id="stat-wins">0</b>
+            <span class="stat-label">胜场</span>
+          </div>
+          <div class="stat">
+            <b class="stat-value" id="stat-score">0</b>
+            <span class="stat-label">总得分</span>
+          </div>
+          <div class="stat">
+            <b class="stat-value" id="stat-time">0 分钟</b>
+            <span class="stat-label">游戏时长</span>
+          </div>
+        </div>
+
+        <h3 class="sub-title">最近对局</h3>
+        <ul class="history-list" id="history-list"></ul>
+        <p class="muted" id="history-empty">还没有对局记录，去大厅开一局吧。</p>
+      </section>
     </section>
   </main>
 

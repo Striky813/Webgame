@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     app_name: str = "多人游戏平台"
     app_env: str = "production"
-    app_version: str = "0.1.0"
+    app_version: str = "1.0.0"
 
     # 安全
     secret_key: str

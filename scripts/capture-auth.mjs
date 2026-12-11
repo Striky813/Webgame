@@ -77,6 +77,12 @@ await wait(1500);
 await shot("docs/stage3-profile.png", 1280, 900);
 await shot("docs/stage3-profile-mobile.png", 390, 900);
 
+// 滚到页面底部，截图战绩区域
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await evaluate("window.scrollTo(0, document.body.scrollHeight)");
+await wait(700);
+await shot("docs/stage8-profile-records.png", 1280, 900);
+
 // 注册页
 await send("Page.navigate", { url: `${base}/register.html` });
 await wait(1000);

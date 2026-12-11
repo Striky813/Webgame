@@ -14,6 +14,7 @@ from app.db import get_db
 from app.deps import require_user
 from app.models.user import User
 from app.schemas.auth import PRESET_AVATARS, PasswordChangeIn, ProfileUpdateIn, UserOut
+from app.services import records
 
 logger = logging.getLogger("app.users")
 router = APIRouter(prefix="/users", tags=["users"])
@@ -41,6 +42,21 @@ def update_profile(
     db.commit()
     db.refresh(user)
     return {"user": UserOut.model_validate(user)}
+
+
+@router.get("/me/stats")
+def my_stats(user: User = Depends(require_user)) -> dict:
+    """个人战绩汇总（对局数、胜场、总分、游戏时长）。"""
+    return records.get_stats(user.id)
+
+
+@router.get("/me/history")
+def my_history(
+    limit: int = 20,
+    user: User = Depends(require_user),
+) -> list[dict]:
+    """最近的对局记录，最多 50 条。"""
+    return records.get_history(user.id, limit=max(1, min(50, limit)))
 
 
 @router.post("/me/password")

@@ -4,6 +4,7 @@
 后续阶段在此处挂载用户、游戏、房间、WebSocket 路由。
 """
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
@@ -14,7 +15,8 @@ from sqlalchemy import text
 
 from app.api import auth, games, health, meta, rooms, users
 from app.config import settings
-from app.db import engine
+from app.core import sessions
+from app.db import SessionLocal, engine
 from app.games import registry
 from app.rooms import manager
 from app.rooms.gateway import router as room_ws_router
@@ -24,6 +26,21 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
 )
 logger = logging.getLogger("app")
+
+
+async def _session_sweeper() -> None:
+    """每小时清理一次过期会话，避免 user_sessions 无限增长。"""
+
+    def purge() -> None:
+        with SessionLocal() as db:
+            sessions.purge_expired(db)
+
+    while True:
+        await asyncio.sleep(3600)
+        try:
+            await asyncio.to_thread(purge)
+        except Exception:  # noqa: BLE001 - 清理任务不能死
+            logger.exception("清理过期会话失败")
 
 
 @asynccontextmanager
@@ -38,6 +55,7 @@ async def lifespan(app: FastAPI):
 
     # 房间回收任务（空房间 10 分钟、断线玩家 60 秒）
     manager.start_sweeper()
+    session_task = asyncio.create_task(_session_sweeper())
 
     logger.info(
         "API 启动完成，环境=%s 版本=%s 已注册游戏=%d",
@@ -46,6 +64,11 @@ async def lifespan(app: FastAPI):
         len(registry),
     )
     yield
+    session_task.cancel()
+    try:
+        await session_task
+    except asyncio.CancelledError:
+        pass
     await manager.stop_sweeper()
     engine.dispose()
     logger.info("API 已关闭")
