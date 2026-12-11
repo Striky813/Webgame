@@ -1,5 +1,12 @@
 FROM nginx:1.27-alpine
 
+# 可选：国内服务器 apk 拉不到 Alpine 源时，构建时指定镜像站
+#   docker compose build --build-arg APK_MIRROR=mirrors.aliyun.com nginx
+ARG APK_MIRROR=""
+RUN if [ -n "$APK_MIRROR" ]; then \
+        sed -i "s|dl-cdn.alpinelinux.org|$APK_MIRROR|g" /etc/apk/repositories; \
+    fi
+
 # 时区数据，让 Nginx 访问日志使用本地时间
 RUN apk add --no-cache tzdata
 ENV TZ=Asia/Shanghai

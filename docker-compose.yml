@@ -65,6 +65,9 @@ services:
     build:
       context: .
       dockerfile: nginx/Dockerfile
+      args:
+        # 可选：Alpine 镜像站（国内服务器 apk 拉取失败时设置）
+        APK_MIRROR: ${APK_MIRROR:-}
     container_name: gp-nginx
     restart: unless-stopped
     environment:
