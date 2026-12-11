@@ -36,6 +36,37 @@ docker compose ps
 > 端口默认 **8080**（Windows 上 80 常被 Hyper-V 保留）。需要换端口请改 `.env` 的 `HTTP_PORT`。
 > 国内网络构建失败的解决办法见 [docs/01-基础部署与排错.md](docs/01-基础部署与排错.md)。
 
+## 部署到服务器
+
+完整步骤（含 Docker 安装、镜像加速、HTTPS、备份）见
+[docs/06-服务器部署与更新.md](docs/06-服务器部署与更新.md)，最短流程：
+
+```bash
+# 服务器上
+git clone <你的仓库地址> game-platform && cd game-platform
+cp .env.example .env          # 生成并填写 SECRET_KEY / 数据库密码，HTTP_PORT 可改 80
+docker compose up -d --build
+# 国内拉不到 Docker Hub 时：./scripts/prepull-images.sh
+```
+
+以后更新只需要：
+
+```bash
+./scripts/deploy.sh     # = git pull + 重新构建 + 启动 + 健康检查
+```
+
+数据保存在 Docker Volume，更新与重启都不会丢；数据库迁移随 API 启动自动执行。
+
+## 常用脚本
+
+| 脚本 | 用途 |
+| --- | --- |
+| `scripts/deploy.sh` | 服务器一键更新（git pull + 重建 + 健康检查） |
+| `scripts/backup.sh` | 备份 MySQL 到 `backups/` |
+| `scripts/restore.sh` | 从备份恢复数据库 |
+| `scripts/prepull-images.sh` | 国内环境通过镜像站补齐基础镜像 |
+| `scripts/test_auth.py` / `test_rooms.py` / `test_snake.py` | 接口与游戏回归测试 |
+
 ## 目录结构
 
 ```

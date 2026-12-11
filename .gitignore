@@ -21,3 +21,8 @@ Thumbs.db
 # 日志与备份
 *.log
 backups/
+
+# 证书（只保留占位文件）
+nginx/certs/*.pem
+nginx/certs/*.key
+!nginx/certs/.gitkeep

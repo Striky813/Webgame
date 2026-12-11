@@ -1,0 +1,2 @@
+# 证书目录（启用 HTTPS 时把 fullchain.pem / privkey.pem 放这里）
+# 证书文件已被 .gitignore 忽略，不会进仓库
