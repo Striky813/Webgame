@@ -1,13 +1,13 @@
 {
   "slug": "orb_arena",
   "name": "光球竞技场",
-  "summary": "Three.js 打造的 3D 竞技场：在有限时间内抢到更多光球，展示模型导入、实时位置同步与插值。",
+  "summary": "Three.js 打造的 3D 竞技场：用 WASD 在场地里走动，60 秒内走得最远的人获胜。用于验证 3D 模型加载、位置同步与客户端插值。",
   "type": "3D 竞技",
   "cover": "/games/orb_arena/assets/cover.svg",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "min_players": 2,
   "max_players": 8,
-  "status": "developing",
+  "status": "available",
   "tags": ["3D", "Three.js", "竞技"],
   "order": 20
 }

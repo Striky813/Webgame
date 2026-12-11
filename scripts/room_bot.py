@@ -1,12 +1,17 @@
-"""演示/测试用机器人：自动找到房间、加入、有游戏时简单自动驾驶。
+"""演示/测试用机器人：自动找到房间、加入，并在游戏里模拟操作。
+
+环境变量：
+    ROOM_BOT_GAME=snake_arena|orb_arena   找哪个游戏的房间（默认 snake_arena）
+    ROOM_BOT_MODE=auto|suicide             suicide 时贪吃蛇不转向，用于快速看到结算
 
 在 api 容器内运行：
     docker cp scripts/room_bot.py gp-api:/tmp/room_bot.py
-    docker compose exec -T api python /tmp/room_bot.py
+    docker compose exec -T -e ROOM_BOT_GAME=orb_arena api python /tmp/room_bot.py
 """
 
 import asyncio
 import json
+import math
 import os
 import time
 import urllib.error
@@ -18,7 +23,7 @@ BASE = "http://localhost:8000"
 WS = "ws://localhost:8000"
 USERNAME = "teammate"
 PASSWORD = "demo123456"
-# 截图用：suicide 模式下不做任何操作，直着走撞墙，方便快速看到结算界面
+GAME = os.environ.get("ROOM_BOT_GAME", "snake_arena")
 MODE = os.environ.get("ROOM_BOT_MODE", "auto")
 
 DIRS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
@@ -59,7 +64,6 @@ def login_or_register():
 
 
 def choose_dir(my_player: dict, state: dict) -> str | None:
-    """简单避障：优先保持当前方向，前面不通就右转/左转。"""
     head = my_player["segments"][0]
     current = my_player.get("dir", "right")
     occupied = set()
@@ -92,7 +96,7 @@ async def main():
     room_id = None
     deadline = time.time() + 90
     while time.time() < deadline:
-        status, rooms, _ = http("GET", "/api/rooms?game=snake_arena")
+        status, rooms, _ = http("GET", f"/api/rooms?game={GAME}")
         alive = [r for r in rooms if r.get("connected_count", 0) >= 1] if status == 200 else []
         if alive:
             room_id = alive[0]["id"]
@@ -103,7 +107,7 @@ async def main():
         print("没有找到房间，退出")
         return
 
-    print("bot 加入房间", room_id)
+    print("bot 加入房间", room_id, "游戏", GAME)
     try:
         ws = await websockets.connect(
             f"{WS}/ws/rooms/{room_id}", additional_headers={"Cookie": f"gp_session={token}"}
@@ -115,7 +119,10 @@ async def main():
 
     welcomed = False
     chatted = False
+    last_move = 0.0
+    current_game = GAME
     end = time.time() + 300
+
     while time.time() < end:
         try:
             msg = json.loads(await asyncio.wait_for(ws.recv(), timeout=8))
@@ -126,18 +133,28 @@ async def main():
         kind = msg.get("type")
         if kind == "welcome":
             welcomed = True
+            current_game = msg["room"].get("game_slug", GAME)
             print("bot 进入房间，玩家数:", len(msg["room"]["players"]))
         elif kind == "game_started":
             print("bot 收到 game_started")
         elif kind == "game_state":
             st = msg["state"]
-            if MODE == "suicide":
-                continue
-            me = next((p for p in st["players"] if p["user_id"] == user["id"]), None)
-            if me and me["alive"] and not st.get("over"):
-                direction = choose_dir(me, st)
-                if direction and direction != me.get("dir"):
-                    await ws.send(json.dumps({"type": "game", "data": {"type": "dir", "dir": direction}}))
+            if current_game == "orb_arena":
+                # 3D 测试：绕圈走动，让画面里能看到另一个玩家在动
+                now = time.monotonic()
+                if now - last_move > 0.35:
+                    angle = now * 1.1
+                    await ws.send(json.dumps({
+                        "type": "game",
+                        "data": {"type": "move", "x": round(math.cos(angle), 2), "z": round(math.sin(angle), 2)},
+                    }))
+                    last_move = now
+            elif MODE != "suicide":
+                me = next((p for p in st["players"] if p["user_id"] == user["id"]), None)
+                if me and me["alive"] and not st.get("over"):
+                    direction = choose_dir(me, st)
+                    if direction and direction != me.get("dir"):
+                        await ws.send(json.dumps({"type": "game", "data": {"type": "dir", "dir": direction}}))
         elif kind == "game_over":
             print("bot 收到 game_over")
         elif kind == "room_closed":

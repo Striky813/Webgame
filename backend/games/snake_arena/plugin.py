@@ -44,7 +44,8 @@ SPAWNS = [
 
 
 class Plugin(GamePlugin):
-    tick_interval = 0.15
+    # 110ms 一格：比 150ms 响应更快，配合客户端插值后画面依然平滑
+    tick_interval = 0.11
 
     # ---------- 初始化 ----------
     def create_state(self, ctx: GameContext) -> dict:
@@ -246,6 +247,7 @@ class Plugin(GamePlugin):
             "w": state["w"],
             "h": state["h"],
             "tick": state["tick"],
+            "tick_ms": int(self.tick_interval * 1000),
             "remaining": max(0, int(DURATION - elapsed)),
             "over": state["over"],
             "reason": state["reason"],

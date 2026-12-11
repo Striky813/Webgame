@@ -253,9 +253,13 @@ class RoomManager:
         if plugin is None:
             return
         interval = max(0.03, float(getattr(plugin, "tick_interval", 0.1)))
+        next_at = time.monotonic()
         try:
             while room.status == "playing" and self.get(room.id) is not None:
-                await asyncio.sleep(interval)
+                # 用绝对时间推进，避免每轮 sleep 造成的累积漂移
+                next_at += interval
+                delay = next_at - time.monotonic()
+                await asyncio.sleep(delay if delay > 0 else 0)
                 if room.status != "playing":
                     break
                 await self._call(room, plugin.on_tick, room.ctx, room.state, label="on_tick")

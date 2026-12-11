@@ -16,6 +16,7 @@
 - **WebSocket 实时通信**：连接绑定房间（无法伪造房间号跨房广播）、玩家进出/断线广播、房间内聊天与限流、心跳与自动重连
 - **游戏插件机制**：`backend/games/<slug>/plugin.py` 提供生命周期接口，每房间独立状态，异常隔离；前端模块 `mount / onMessage / unmount`
 - **示例游戏《贪吃蛇大作战》**：服务器权威判定（移动、碰撞、计分、胜负）、120 秒对局、实时状态同步、结算与再来一局
+- **3D 示例《光球竞技场》**：Three.js（本地内置，不依赖 CDN）、GLTF 模型加载、20Hz 位置同步 + 客户端插值、第三人称相机、内置延迟显示
 - 登录页 / 注册页 / 个人资料页 / 房间页，顶栏随登录状态切换，游戏详情页可管理房间
 - MySQL 使用 Docker Volume 持久化，重启后数据保留
 
@@ -65,7 +66,9 @@ docker compose up -d --build
 | `scripts/backup.sh` | 备份 MySQL 到 `backups/` |
 | `scripts/restore.sh` | 从备份恢复数据库 |
 | `scripts/prepull-images.sh` | 国内环境通过镜像站补齐基础镜像 |
-| `scripts/test_auth.py` / `test_rooms.py` / `test_snake.py` | 接口与游戏回归测试 |
+| `scripts/fetch_three.py` | 下载并本地化 Three.js（`frontend/vendor/three/`） |
+| `scripts/generate_player_glb.py` | 生成 3D 小人的 GLB 模型 |
+| `scripts/test_auth.py` / `test_rooms.py` / `test_snake.py` / `test_orb.py` | 接口与游戏回归测试 |
 
 ## 目录结构
 
@@ -86,9 +89,9 @@ game-platform/
 │   │   ├── schemas/        # 请求/响应模型
 │   │   └── models/         # ORM 模型：user / session / game
 │   ├── games/              # 游戏目录，每款游戏一个子文件夹
-│   │   ├── snake_arena/    # game.json + plugin.py（服务器权威逻辑）
-│   │   └── orb_arena/game.json
-│   ├── frontend/games/snake_arena/  # 前端游戏模块 game.js
+│   │   ├── snake_arena/    # game.json + plugin.py（2D，服务器权威）
+│   │   └── orb_arena/      # game.json + plugin.py（3D，位置同步）
+│   ├── frontend/games/     # 各游戏前端模块（snake_arena / orb_arena）
 │   ├── alembic/            # 数据库迁移
 │   ├── entrypoint.sh       # 等库 -> 迁移 -> 启动
 │   └── Dockerfile
@@ -100,6 +103,7 @@ game-platform/
 │   ├── profile.html        # 个人资料
 │   ├── room.html           # 房间（玩家列表 + 聊天 + 邀请链接）
 │   ├── assets/             # 全站样式、脚本、占位图
+│   ├── vendor/three/       # Three.js 本地副本（不依赖 CDN）
 │   └── games/<slug>/       # 各游戏自己的素材与前端模块
 ├── nginx/                  # Nginx 配置与镜像
 ├── docs/                   # 部署、排错、新增游戏、用户系统文档
@@ -126,7 +130,7 @@ docker compose down -v            # 连同数据库数据一起删除（谨慎�
 | 4 | 房间系统与 WebSocket 实时通信 | ✅ 已完成 |
 | 5 | 游戏插件注册、加载、生命周期 | ✅ 已完成 |
 | 6 | 2D 示例游戏（贪吃蛇，服务器权威） | ✅ 已完成 |
-| 7 | Three.js 3D 支持与 3D 示例游戏 | 待开始 |
+| 7 | Three.js 3D 支持与 3D 示例游戏 | ✅ 已完成 |
 | 8 | 安全加固、完整测试、部署与维护文档 | 待开始 |
 
-详细说明见 `docs/`：基础部署与排错、游戏注册与大厅、用户系统、房间与 WebSocket、游戏插件与贪吃蛇。
+详细说明见 `docs/`：基础部署与排错、游戏注册与大厅、用户系统、房间与 WebSocket、游戏插件与贪吃蛇、服务器部署与更新、3D 与 Three.js。

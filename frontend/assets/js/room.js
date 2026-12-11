@@ -285,7 +285,11 @@ function showResults(results, reason) {
 
     const score = document.createElement("span");
     score.className = "result-score";
-    score.textContent = row.alive ? `${row.score} 分 · 存活` : `${row.score} 分`;
+    if (row.unit) {
+      score.textContent = `${row.score} ${row.unit}`;
+    } else {
+      score.textContent = row.alive ? `${row.score} 分 · 存活` : `${row.score} 分`;
+    }
 
     item.append(place, name, score);
     els.resultList.append(item);
@@ -388,6 +392,11 @@ function onMessage(raw) {
       if (state.module) state.module.onMessage(msg);
       renderPlayers();
       showResults(msg.results || [], msg.reason);
+      break;
+
+    case "game_event":
+      // 游戏自定义事件（例如 3D 竞技场的延迟探测回包）
+      if (state.module) state.module.onMessage(msg);
       break;
 
     case "pong":
