@@ -3,121 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070810" />
   <title>我的资料 · 多人游戏平台</title>
   <link rel="stylesheet" href="/assets/css/app.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true"></span>
-        <span>多人游戏平台</span>
-      </a>
-      <nav class="nav" aria-label="主导航">
-        <a class="nav-link" href="/">游戏大厅</a>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="app">
+    <aside class="rail" aria-label="应用导航">
+      <a class="rail-brand" href="/" aria-label="多人游戏平台 · 返回大厅"></a>
+      <nav class="rail-nav" aria-label="主导航">
+        <a class="rail-link" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="2.2" />
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2" />
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2" />
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2" />
+          </svg>
+          <span>大厅</span>
+        </a>
+        <a class="rail-link is-active" href="/profile.html" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+          </svg>
+          <span>资料</span>
+        </a>
+        <a class="rail-link" href="/api/docs" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z" />
+            <path d="M8 3v18" />
+          </svg>
+          <span>文档</span>
+        </a>
       </nav>
-      <div class="topbar-right" data-auth-slot></div>
+      <span class="rail-foot">v1.0</span>
+    </aside>
+
+    <div class="main">
+      <header class="appbar">
+        <div class="wrap appbar-inner">
+          <span class="appbar-mark" aria-hidden="true"></span>
+          <div class="appbar-title">
+            <p class="eyebrow">Profile</p>
+            <h1>个人资料</h1>
+          </div>
+          <div class="appbar-actions" data-auth-slot></div>
+        </div>
+      </header>
+
+      <main class="page" id="main">
+        <section id="guest-panel" class="state hidden">
+          <span class="state-icon" aria-hidden="true">?</span>
+          <p class="state-title">需要登录</p>
+          <p class="state-text">登录后才能查看和修改个人资料。</p>
+          <a class="btn btn-primary" href="/login.html?next=%2Fprofile.html">去登录</a>
+        </section>
+
+        <section id="profile" class="hidden">
+          <div class="profile-hero">
+            <span id="profile-avatar"></span>
+            <div class="profile-id">
+              <h1 class="profile-name" id="profile-title">—</h1>
+              <p class="profile-handle" id="profile-username"></p>
+            </div>
+            <div class="profile-actions">
+              <button class="btn btn-ghost" type="button" id="logout-btn">退出登录</button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <b class="stat-value" id="stat-games">0</b>
+              <span class="stat-label">对局</span>
+            </div>
+            <div class="stat">
+              <b class="stat-value" id="stat-wins">0</b>
+              <span class="stat-label">胜场</span>
+            </div>
+            <div class="stat">
+              <b class="stat-value" id="stat-score">0</b>
+              <span class="stat-label">总得分</span>
+            </div>
+            <div class="stat">
+              <b class="stat-value" id="stat-time">0 分钟</b>
+              <span class="stat-label">游戏时长</span>
+            </div>
+          </div>
+
+          <div class="profile-cols">
+            <form class="panel" id="profile-form" novalidate>
+              <h2>基本资料</h2>
+
+              <div class="field">
+                <label for="profile-nickname">昵称</label>
+                <input id="profile-nickname" name="nickname" maxlength="20" required />
+              </div>
+
+              <div class="field">
+                <span>头像</span>
+                <div class="avatar-picker" id="avatar-picker"></div>
+              </div>
+
+              <p class="form-error hidden" id="profile-error" role="alert"></p>
+              <p class="form-ok hidden" id="profile-ok"></p>
+              <button class="btn btn-primary" type="submit" id="save-btn">保存资料</button>
+            </form>
+
+            <div class="panel">
+              <h2>账号信息</h2>
+              <dl class="info-list">
+                <div><dt>用户名</dt><dd id="info-username">—</dd></div>
+                <div><dt>注册时间</dt><dd id="info-created">—</dd></div>
+                <div><dt>上次登录</dt><dd id="info-last-login">—</dd></div>
+              </dl>
+              <p class="side-note">用户名注册后不可修改；昵称和头像可以随时调整。</p>
+            </div>
+          </div>
+
+          <form class="panel stack-20" id="password-form" novalidate>
+            <h2>修改密码</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="pwd-current">当前密码</label>
+                <div class="field-control">
+                  <input id="pwd-current" name="current_password" type="password" autocomplete="current-password" maxlength="72" required />
+                  <button class="field-action" type="button" data-toggle-password aria-label="显示密码" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.7 3.6" />
+                      <path d="M6.2 6.9A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.2-.93" />
+                      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                      <path d="m2 2 20 20" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pwd-new">新密码</label>
+                <div class="field-control">
+                  <input id="pwd-new" name="new_password" type="password" autocomplete="new-password" maxlength="72" required />
+                  <button class="field-action" type="button" data-toggle-password aria-label="显示密码" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.7 3.6" />
+                      <path d="M6.2 6.9A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.2-.93" />
+                      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                      <path d="m2 2 20 20" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="field-hint">6–72 位英文、数字或符号，不能包含中文。修改后其它设备的登录会失效。</p>
+            <p class="form-error hidden" id="password-error" role="alert"></p>
+            <p class="form-ok hidden" id="password-ok"></p>
+            <button class="btn btn-ghost" type="submit" id="password-btn">更新密码</button>
+          </form>
+
+          <section class="panel stack-20" id="stats-panel">
+            <h2>最近对局</h2>
+            <ul class="history-list" id="history-list"></ul>
+            <p class="muted" id="history-empty">还没有对局记录，去大厅开一局吧。</p>
+          </section>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <div class="wrap foot-inner">
+          <span>多人游戏平台</span>
+          <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+        </div>
+      </footer>
     </div>
-  </header>
-
-  <main class="wrap">
-    <section id="guest-panel" class="auth-panel hidden">
-      <h1>需要登录</h1>
-      <p class="auth-sub">登录后才能查看和修改个人资料。</p>
-      <a class="btn btn-primary btn-block" href="/login.html?next=%2Fprofile.html">去登录</a>
-    </section>
-
-    <section id="profile" class="hidden">
-      <div class="profile-head">
-        <span id="profile-avatar"></span>
-        <div>
-          <h1 id="profile-title">—</h1>
-          <p class="muted" id="profile-username"></p>
-        </div>
-      </div>
-
-      <div class="panel-grid">
-        <form class="panel" id="profile-form" novalidate>
-          <h2>基本资料</h2>
-
-          <label class="field">
-            <span>昵称</span>
-            <input name="nickname" maxlength="20" required />
-          </label>
-
-          <div class="field">
-            <span>头像</span>
-            <div class="avatar-picker" id="avatar-picker"></div>
-          </div>
-
-          <p class="form-error hidden" id="profile-error" role="alert"></p>
-          <p class="form-ok hidden" id="profile-ok"></p>
-          <button class="btn btn-primary" type="submit" id="save-btn">保存资料</button>
-        </form>
-
-        <div class="panel">
-          <h2>账号信息</h2>
-          <dl class="info-list">
-            <div><dt>用户名</dt><dd id="info-username">—</dd></div>
-            <div><dt>注册时间</dt><dd id="info-created">—</dd></div>
-            <div><dt>上次登录</dt><dd id="info-last-login">—</dd></div>
-          </dl>
-          <button class="btn btn-ghost" type="button" id="logout-btn">退出登录</button>
-        </div>
-      </div>
-
-      <form class="panel" id="password-form" novalidate>
-        <h2>修改密码</h2>
-        <div class="field-row">
-          <label class="field">
-            <span>当前密码</span>
-            <input name="current_password" type="password" autocomplete="current-password" maxlength="72" required />
-          </label>
-          <label class="field">
-            <span>新密码</span>
-            <input name="new_password" type="password" autocomplete="new-password" maxlength="72" required />
-          </label>
-        </div>
-        <p class="field-hint">6–72 位英文、数字或符号，不能包含中文。修改后其它设备的登录会失效。</p>
-        <p class="form-error hidden" id="password-error" role="alert"></p>
-        <p class="form-ok hidden" id="password-ok"></p>
-        <button class="btn btn-ghost" type="submit" id="password-btn">更新密码</button>
-      </form>
-
-      <section class="panel" id="stats-panel">
-        <h2>战绩</h2>
-        <div class="stat-grid">
-          <div class="stat">
-            <b class="stat-value" id="stat-games">0</b>
-            <span class="stat-label">对局</span>
-          </div>
-          <div class="stat">
-            <b class="stat-value" id="stat-wins">0</b>
-            <span class="stat-label">胜场</span>
-          </div>
-          <div class="stat">
-            <b class="stat-value" id="stat-score">0</b>
-            <span class="stat-label">总得分</span>
-          </div>
-          <div class="stat">
-            <b class="stat-value" id="stat-time">0 分钟</b>
-            <span class="stat-label">游戏时长</span>
-          </div>
-        </div>
-
-        <h3 class="sub-title">最近对局</h3>
-        <ul class="history-list" id="history-list"></ul>
-        <p class="muted" id="history-empty">还没有对局记录，去大厅开一局吧。</p>
-      </section>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>多人游戏平台</span>
-      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
-    </div>
-  </footer>
+  </div>
 
   <script type="module" src="/assets/js/profile.js"></script>
 </body>

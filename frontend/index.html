@@ -3,85 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070810" />
+  <meta name="description" content="多人游戏平台：挑一款游戏，创建房间，把房间号发给朋友就能一起玩。" />
   <title>游戏大厅 · 多人游戏平台</title>
   <link rel="stylesheet" href="/assets/css/app.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true"></span>
-        <span>多人游戏平台</span>
-      </a>
-      <nav class="nav" aria-label="主导航">
-        <a class="nav-link is-active" href="/">游戏大厅</a>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="app">
+    <aside class="rail" aria-label="应用导航">
+      <a class="rail-brand" href="/" aria-label="多人游戏平台 · 返回大厅"></a>
+      <nav class="rail-nav" aria-label="主导航">
+        <a class="rail-link is-active" href="/" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="2.2" />
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2" />
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2" />
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2" />
+          </svg>
+          <span>大厅</span>
+        </a>
+        <a class="rail-link" href="/profile.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+          </svg>
+          <span>资料</span>
+        </a>
+        <a class="rail-link" href="/api/docs" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z" />
+            <path d="M8 3v18" />
+          </svg>
+          <span>文档</span>
+        </a>
       </nav>
-      <div class="topbar-right" data-auth-slot></div>
+      <span class="rail-foot">v1.0</span>
+    </aside>
+
+    <div class="main">
+      <header class="appbar">
+        <div class="wrap appbar-inner">
+          <span class="appbar-mark" aria-hidden="true"></span>
+          <div class="appbar-title">
+            <p class="eyebrow">Lobby</p>
+            <h1>游戏大厅</h1>
+          </div>
+          <div class="appbar-actions" data-auth-slot></div>
+        </div>
+      </header>
+
+      <main class="page" id="main">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span>实时联机 · 打开网页就能玩</p>
+            <h2 class="hero-title">
+              <span class="line"><span>开一间房，</span></span>
+              <span class="line"><span>叫上朋友</span></span>
+              <span class="line"><span class="grad-text">就能玩。</span></span>
+            </h2>
+            <p class="hero-sub">从大厅挑一款游戏创建房间，把 6 位房间号或邀请链接发给朋友，他们登录后立刻加入同一局。</p>
+            <div class="hero-actions hidden" id="guest-actions">
+              <a class="btn btn-primary" href="/register.html">创建账号</a>
+              <a class="btn btn-ghost" href="/login.html">我有账号，登录</a>
+              <span class="hero-hint">游客可以浏览大厅，登录后才能创建房间</span>
+            </div>
+
+            <dl class="hero-stats">
+              <div><dd id="stat-games">—</dd><dt>收录游戏</dt></div>
+              <div><dd id="stat-online">—</dd><dt>在线玩家</dt></div>
+              <div><dd class="mono">6 位</dd><dt>房间号</dt></div>
+            </dl>
+          </div>
+
+          <div class="hero-orbit" aria-hidden="true">
+            <span class="ring ring-1"></span>
+            <span class="ring ring-2"></span>
+            <span class="ring ring-3"></span>
+            <span class="ring ring-4"></span>
+            <span class="core">
+              <b id="orbit-games">—</b>
+              <small>款游戏可玩</small>
+            </span>
+          </div>
+        </section>
+
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker-track" id="ticker-track"></div>
+        </div>
+
+        <section class="games" aria-labelledby="all-games-title">
+          <div class="sec-head">
+            <h2 id="all-games-title">全部游戏</h2>
+            <span class="muted" id="game-count"></span>
+          </div>
+
+          <div class="game-grid" id="game-grid" aria-busy="true">
+            <article class="game-card skeleton" aria-hidden="true"></article>
+            <article class="game-card skeleton" aria-hidden="true"></article>
+            <article class="game-card skeleton" aria-hidden="true"></article>
+          </div>
+
+          <div class="state hidden" id="game-empty">
+            <span class="state-icon" aria-hidden="true">◇</span>
+            <p class="state-title">还没有游戏</p>
+            <p class="state-text">把一个游戏文件夹放进 <code>backend/games/</code> 并重启服务，它就会出现在这里。</p>
+          </div>
+
+          <div class="state state-error hidden" id="game-error">
+            <span class="state-icon" aria-hidden="true">!</span>
+            <p class="state-title">大厅加载失败</p>
+            <p class="state-text" id="game-error-text">无法连接服务器，请稍后重试。</p>
+            <button class="btn btn-ghost" type="button" id="retry-btn">重新加载</button>
+          </div>
+        </section>
+
+        <section class="steps" aria-label="怎么玩">
+          <div class="step">
+            <b aria-hidden="true">1</b>
+            <div>
+              <h3>挑一款游戏</h3>
+              <p>大厅里的游戏都由服务端注册，封面、人数与状态都是实时数据。</p>
+            </div>
+          </div>
+          <div class="step">
+            <b aria-hidden="true">2</b>
+            <div>
+              <h3>创建房间</h3>
+              <p>登录后一键开房，拿到 6 位房间号和一条邀请链接。</p>
+            </div>
+          </div>
+          <div class="step">
+            <b aria-hidden="true">3</b>
+            <div>
+              <h3>叫上朋友开局</h3>
+              <p>朋友用房间号或链接进入，房主点开始，进度实时同步。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <div class="wrap foot-inner">
+          <span>
+            <span class="health-dot" id="health-dot" data-state="pending"></span>
+            <span id="footer-status">正在检查服务状态…</span>
+          </span>
+          <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+        </div>
+      </footer>
     </div>
-  </header>
-
-  <main class="wrap">
-    <section class="hero">
-      <h1>游戏大厅</h1>
-      <p>选一款游戏，创建房间，把房间号发给朋友就能一起玩。</p>
-      <div class="hero-actions hidden" id="guest-actions">
-        <a class="btn btn-primary" href="/register.html">注册账号</a>
-        <a class="btn" href="/login.html">登录</a>
-        <span class="hero-hint">注册后即可创建房间、保存资料</span>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="all-games-title">
-      <div class="section-head">
-        <h2 id="all-games-title">全部游戏</h2>
-        <span class="muted" id="game-count"></span>
-      </div>
-
-      <div class="game-grid" id="game-grid" aria-busy="true">
-        <article class="game-card skeleton" aria-hidden="true"></article>
-        <article class="game-card skeleton" aria-hidden="true"></article>
-      </div>
-
-      <div class="state hidden" id="game-empty">
-        <p class="state-title">还没有游戏</p>
-        <p class="state-text">把一个游戏文件夹放进 <code>backend/games/</code> 并重启服务，它就会出现在这里。</p>
-      </div>
-
-      <div class="state state-error hidden" id="game-error">
-        <p class="state-title">加载失败</p>
-        <p class="state-text" id="game-error-text">无法连接服务器，请稍后重试。</p>
-        <button class="btn" type="button" id="retry-btn">重新加载</button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>
-        <span class="health-dot" id="health-dot" data-state="pending"></span>
-        <span id="footer-status">正在检查服务状态…</span>
-      </span>
-      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
-    </div>
-  </footer>
+  </div>
 
   <template id="game-card-tpl">
     <article class="game-card">
-      <a class="game-cover" href="#">
-        <img alt="" loading="lazy" />
-        <span class="game-status"></span>
-      </a>
-      <div class="game-body">
-        <div class="game-title-row">
+      <a class="game-card-link" href="#">
+        <div class="game-cover-frame">
+          <img class="game-cover" alt="" loading="lazy" />
+          <div class="game-topline">
+            <span class="game-status"></span>
+            <span class="game-players"></span>
+          </div>
+        </div>
+        <div class="game-body">
+          <div class="game-meta">
+            <span class="badge game-type"></span>
+            <span class="game-online"></span>
+          </div>
           <h3 class="game-title"></h3>
-          <span class="game-players"></span>
+          <p class="game-summary"></p>
+          <span class="game-cta">
+            进入游戏
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
         </div>
-        <p class="game-summary"></p>
-        <div class="game-foot">
-          <span class="badge game-type"></span>
-          <span class="game-online"></span>
-        </div>
-      </div>
+      </a>
     </article>
   </template>
 

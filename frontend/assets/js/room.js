@@ -8,12 +8,15 @@
  */
 
 import { createAvatar, initTopbar, getUser } from "./auth.js";
+import { copyText, setButtonLabel, setLoading, setStatusPill, setStaggerIndex, toast } from "./ui.js";
+import "./fx.js";
 
 const params = new URLSearchParams(location.search);
 const ROOM_ID = (params.get("id") || params.get("room") || "").trim().toUpperCase();
 
 const els = {
   view: document.querySelector("#room-view"),
+  loading: document.querySelector("#room-loading"),
   error: document.querySelector("#room-error"),
   errorTitle: document.querySelector("#room-error-title"),
   errorText: document.querySelector("#room-error-text"),
@@ -38,6 +41,7 @@ const els = {
   grid: document.querySelector(".room-grid"),
   gameStage: document.querySelector("#game-stage"),
   gameContainer: document.querySelector("#game-container"),
+  gameLoading: document.querySelector("#game-loading"),
   gameStatus: document.querySelector("#game-status"),
   gameHint: document.querySelector("#game-hint"),
   exitGame: document.querySelector("#exit-game-btn"),
@@ -61,12 +65,18 @@ const state = {
   moduleSlug: null,
   lastState: null,
   entering: false,
+  hadDisconnect: false,
 };
 
 const STATUS_TEXT = { waiting: "等待中", playing: "游戏中", finished: "已结束" };
 
+let playerKeys = "";
+const knownPlayers = new Set();
+let copyTimer = null;
+
 function fatal(title, text) {
   state.fatal = true;
+  els.loading?.classList.add("hidden");
   els.view.classList.add("hidden");
   els.error.classList.remove("hidden");
   els.errorTitle.textContent = title;
@@ -77,9 +87,11 @@ function fatal(title, text) {
   }
 }
 
-function setConnection(kind, text) {
+function setConnection(kind, text, { closed = false } = {}) {
   const label = { online: "已连接", connecting: "连接中…", offline: "已断开" }[kind] || "";
   els.connState.textContent = text || label;
+
+  els.banner.classList.toggle("is-closed", closed);
   if (kind === "offline") {
     els.banner.classList.remove("hidden");
     els.bannerText.textContent = text || "连接已断开，正在重连…";
@@ -98,10 +110,11 @@ function renderSystem(text) {
   trimChat();
 }
 
-function renderChat(message) {
+function renderChat(message, { animate = true } = {}) {
   const mine = state.me && message.user_id === state.me.id;
   const wrap = document.createElement("div");
   wrap.className = `chat-line${mine ? " is-mine" : ""}`;
+  if (!animate) wrap.style.animation = "none";
 
   const meta = document.createElement("span");
   meta.className = "chat-meta";
@@ -121,59 +134,102 @@ function trimChat() {
   els.chatLog.scrollTop = els.chatLog.scrollHeight;
 }
 
+function playerKey(player) {
+  const me = state.me && player.user_id === state.me.id ? "me" : "";
+  return [player.user_id, player.is_host ? "h" : "", player.connected ? "c" : "d", me].join(":");
+}
+
+function buildPlayerTile(player) {
+  const isMe = Boolean(state.me && player.user_id === state.me.id);
+  const isNew = !knownPlayers.has(player.user_id);
+  knownPlayers.add(player.user_id);
+
+  const tile = document.createElement("div");
+  tile.className = "player-tile";
+  tile.dataset.uid = String(player.user_id);
+  tile.title = player.nickname;
+  if (isMe) tile.classList.add("is-me");
+  if (!player.connected) tile.classList.add("is-offline");
+  if (isNew) tile.classList.add("is-new");
+
+  const nameRow = document.createElement("div");
+  nameRow.className = "player-name-row";
+
+  const name = document.createElement("span");
+  name.className = "player-name";
+  name.textContent = player.nickname;
+  nameRow.append(name);
+
+  const tags = document.createElement("div");
+  tags.className = "player-tags";
+  if (isMe) {
+    const tag = document.createElement("span");
+    tag.className = "badge";
+    tag.textContent = "你";
+    tags.append(tag);
+  }
+  if (player.is_host) {
+    const tag = document.createElement("span");
+    tag.className = "badge badge-host";
+    tag.textContent = "房主";
+    tags.append(tag);
+  }
+  if (!player.connected) {
+    const tag = document.createElement("span");
+    tag.className = "badge badge-offline";
+    tag.textContent = "重连中";
+    tags.append(tag);
+  }
+  if (!tags.childElementCount) {
+    const tag = document.createElement("span");
+    tag.className = "badge";
+    tag.textContent = "已就绪";
+    tags.append(tag);
+  }
+
+  const info = document.createElement("div");
+  info.className = "player-info";
+  info.append(nameRow, tags);
+
+  tile.append(createAvatar(player.avatar, player.nickname, "md"), info);
+  return tile;
+}
+
+function buildEmptyTile() {
+  const tile = document.createElement("div");
+  tile.className = "player-tile is-empty";
+  tile.textContent = "等待玩家";
+  return tile;
+}
+
 function renderPlayers() {
   if (!state.room) return;
   const players = state.room.players || [];
-  els.players.replaceChildren();
+  const capacity = Math.max(players.length, Number(state.room.max_players) || players.length);
 
-  for (const player of players) {
-    const item = document.createElement("li");
-    item.className = "player-item";
-
-    const info = document.createElement("div");
-    info.className = "player-info";
-
-    const name = document.createElement("span");
-    name.className = "player-name";
-    name.textContent = player.nickname;
-    info.append(name);
-
-    if (player.is_host) {
-      const tag = document.createElement("span");
-      tag.className = "badge badge-host";
-      tag.textContent = "房主";
-      info.append(tag);
-    }
-    if (state.me && player.user_id === state.me.id) {
-      const tag = document.createElement("span");
-      tag.className = "badge";
-      tag.textContent = "你";
-      info.append(tag);
-    }
-    if (!player.connected) {
-      const tag = document.createElement("span");
-      tag.className = "badge badge-offline";
-      tag.textContent = "重连中";
-      info.append(tag);
-    }
-
-    item.append(createAvatar(player.avatar, player.nickname, "md"), info);
-    els.players.append(item);
+  // 只在成员/角色/连接状态变化时重建，避免每次广播都重播入场动画
+  const keys = `${players.map(playerKey).join("|")}#${capacity}`;
+  if (keys !== playerKeys) {
+    playerKeys = keys;
+    const tiles = players.map(buildPlayerTile);
+    for (let i = players.length; i < capacity; i += 1) tiles.push(buildEmptyTile());
+    els.players.replaceChildren(...tiles);
   }
 
   els.playerCount.textContent = `${players.length}/${state.room.max_players}`;
-  els.status.textContent = STATUS_TEXT[state.room.status] || state.room.status;
-  els.status.dataset.status = state.room.status;
+  setStatusPill(els.status, state.room.status, STATUS_TEXT[state.room.status] || state.room.status);
 
   const isHost = Boolean(state.me && players.some((p) => p.user_id === state.me.id && p.is_host));
+  const needed = Math.max(2, state.room.min_players);
+  const enough = players.length >= needed;
   els.start.classList.toggle("hidden", !isHost);
-  els.start.disabled = !isHost || state.room.status === "playing";
+  els.start.disabled = !isHost || state.room.status === "playing" || !enough;
   if (!isHost) {
     els.startHint.textContent = state.room.status === "finished" ? "等待房主再来一局" : "等待房主开始游戏";
+  } else if (!enough) {
+    els.startHint.textContent = `至少需要 ${needed} 人`;
   } else if (state.room.status === "finished") {
     els.startHint.textContent = "本局已结束，可以再来一局";
-  } else if (state.room.status === "waiting" && players.length < Math.max(2, state.room.min_players)) {
-    els.startHint.textContent = `至少需要 ${Math.max(2, state.room.min_players)} 人`;
   } else {
     els.startHint.textContent = "";
   }
@@ -181,12 +237,15 @@ function renderPlayers() {
 
 function applyRoom(room) {
   state.room = room;
+  els.loading?.classList.add("hidden");
+  els.error.classList.add("hidden");
   els.view.classList.remove("hidden");
   els.title.textContent = room.game_name;
   els.code.textContent = room.id;
   els.back.href = `/game.html?slug=${encodeURIComponent(room.game_slug)}`;
   document.title = `${room.id} · ${room.game_name}`;
   renderPlayers();
+  window.dispatchEvent(new Event("fx:refresh"));
 }
 
 // ---------- 游戏模块 ----------
@@ -205,6 +264,7 @@ async function unmountGame() {
   for (const node of els.gameContainer.querySelectorAll(".game-wrap")) node.remove();
   els.gameResult.classList.add("hidden");
   els.exitGame.hidden = true;
+  els.gameLoading?.classList.add("hidden");
 }
 
 async function enterGame(gameState) {
@@ -222,11 +282,11 @@ async function enterGame(gameState) {
     els.gameStage.classList.remove("hidden");
     els.gameResult.classList.add("hidden");
     els.exitGame.hidden = true;
-    els.gameStatus.textContent = "游戏中";
-    els.gameStatus.dataset.status = "playing";
+    setStatusPill(els.gameStatus, "playing", "游戏中");
 
     if (!state.module || state.moduleSlug !== room.game_slug) {
       await unmountGame();
+      els.gameLoading?.classList.remove("hidden");
       try {
         const mod = await import(`/games/${room.game_slug}/game.js`);
         state.module = mod;
@@ -236,9 +296,12 @@ async function enterGame(gameState) {
           user: state.me,
           room,
         });
+        els.gameLoading?.classList.add("hidden");
       } catch (err) {
         console.error("[game] 模块加载失败", err);
+        els.gameLoading?.classList.add("hidden");
         els.gameHint.textContent = "游戏模块加载失败，请刷新重试";
+        toast("游戏模块加载失败，请刷新重试", { kind: "error" });
         state.module = null;
         return;
       }
@@ -250,6 +313,7 @@ async function enterGame(gameState) {
     }
   } finally {
     state.entering = false;
+    setLoading(els.start, false);
   }
 }
 
@@ -271,9 +335,12 @@ function showResults(results, reason) {
   els.resultTitle.textContent =
     rank === 1 ? "你赢了！" : reason === "time" ? "时间到" : "本局结束";
 
-  for (const row of results) {
+  results.forEach((row, index) => {
     const item = document.createElement("li");
     item.className = "result-item";
+    item.dataset.rank = String(row.rank);
+    setStaggerIndex(item, index);
+    if (state.me && row.user_id === state.me.id) item.classList.add("is-me");
 
     const place = document.createElement("span");
     place.className = "result-rank";
@@ -293,14 +360,14 @@ function showResults(results, reason) {
 
     item.append(place, name, score);
     els.resultList.append(item);
-  }
+  });
 
   const isHost = Boolean(
     state.me && state.room && state.room.players.some((p) => p.user_id === state.me.id && p.is_host),
   );
   els.playAgain.hidden = !isHost;
-  els.gameStatus.textContent = "已结束";
-  els.gameStatus.dataset.status = "finished";
+  setLoading(els.playAgain, false);
+  setStatusPill(els.gameStatus, "finished", "已结束");
 }
 
 function onMessage(raw) {
@@ -316,7 +383,7 @@ function onMessage(raw) {
       applyRoom(msg.room);
       setConnection("online");
       els.chatLog.replaceChildren();
-      for (const chat of msg.chat || []) renderChat(chat);
+      for (const chat of msg.chat || []) renderChat(chat, { animate: false });
       if (msg.joined) renderSystem("你已加入房间");
       if (msg.room.status === "playing" && msg.game_state) {
         enterGame(msg.game_state);
@@ -375,6 +442,7 @@ function onMessage(raw) {
     case "game_started":
       if (state.room) state.room.status = "playing";
       renderPlayers();
+      renderSystem("游戏开始了");
       enterGame();
       break;
 
@@ -391,6 +459,7 @@ function onMessage(raw) {
       if (state.room) state.room.status = "finished";
       if (state.module) state.module.onMessage(msg);
       renderPlayers();
+      renderSystem("本局结束");
       showResults(msg.results || [], msg.reason);
       break;
 
@@ -403,6 +472,8 @@ function onMessage(raw) {
       break;
 
     case "error":
+      setLoading(els.start, false);
+      setLoading(els.playAgain, false);
       if (msg.code === "unauthorized") {
         fatal("需要登录", "登录状态已失效，请重新登录。");
       } else if (msg.code === "not_found") {
@@ -411,12 +482,14 @@ function onMessage(raw) {
         fatal("房间已满", "换一个房间试试吧。");
       } else {
         els.startHint.textContent = msg.message;
+        toast(msg.message, { kind: "error" });
       }
       break;
 
     case "room_closed":
       state.closedByUs = true;
-      setConnection("offline", "房间已解散");
+      setConnection("offline", "房间已解散", { closed: true });
+      toast("房间已解散，即将返回游戏页", { kind: "info" });
       unmountGame();
       els.start.disabled = true;
       els.chatInput.disabled = true;
@@ -444,6 +517,11 @@ function connect() {
   ws.addEventListener("open", () => {
     state.attempts = 0;
     setConnection("online");
+    setLoading(els.reconnect, false);
+    if (state.hadDisconnect) {
+      state.hadDisconnect = false;
+      toast("已重新连接", { kind: "success" });
+    }
     startHeartbeat();
   });
 
@@ -453,6 +531,7 @@ function connect() {
     stopHeartbeat();
     if (state.closedByUs || state.fatal) return;
     state.attempts += 1;
+    state.hadDisconnect = true;
     const delay = Math.min(1000 * 2 ** (state.attempts - 1), 10000);
     setConnection("offline", `连接已断开，${Math.round(delay / 1000)} 秒后重连…`);
     els.start.disabled = true;
@@ -492,17 +571,22 @@ function send(payload) {
 // ---------- 交互 ----------
 els.copy.addEventListener("click", async () => {
   const link = `${location.origin}/room.html?id=${ROOM_ID}`;
-  try {
-    await navigator.clipboard.writeText(link);
-    els.copy.textContent = "已复制";
-  } catch {
-    window.prompt("复制这个链接发给朋友：", link);
+  const ok = await copyText(link);
+  if (!ok) {
+    toast(`复制失败，可以手动复制链接：${link}`, { kind: "error", duration: 6000 });
+    return;
   }
-  window.setTimeout(() => (els.copy.textContent = "复制邀请链接"), 1600);
+  toast("邀请链接已复制，发给朋友就能加入", { kind: "success" });
+  setButtonLabel(els.copy, "已复制 ✓");
+  window.clearTimeout(copyTimer);
+  copyTimer = window.setTimeout(() => {
+    setButtonLabel(els.copy, "复制邀请链接");
+  }, 1800);
 });
 
 els.leave.addEventListener("click", () => {
   state.closedByUs = true;
+  setLoading(els.leave, true);
   send({ type: "leave" });
   const slug = state.room?.game_slug;
   window.setTimeout(() => {
@@ -512,7 +596,8 @@ els.leave.addEventListener("click", () => {
 
 els.start.addEventListener("click", () => {
   els.startHint.textContent = "";
-  send({ type: "start" });
+  setLoading(els.start, true);
+  if (!send({ type: "start" })) setLoading(els.start, false);
 });
 
 els.chatForm.addEventListener("submit", (event) => {
@@ -525,6 +610,7 @@ els.chatForm.addEventListener("submit", (event) => {
 
 els.reconnect.addEventListener("click", () => {
   clearTimeout(state.retryTimer);
+  setLoading(els.reconnect, true);
   if (state.ws) {
     state.closedByUs = true;
     state.ws.close();
@@ -532,11 +618,13 @@ els.reconnect.addEventListener("click", () => {
   }
   state.attempts = 0;
   connect();
+  window.setTimeout(() => setLoading(els.reconnect, false), 3000);
 });
 
 els.playAgain.addEventListener("click", () => {
   els.gameResult.classList.add("hidden");
-  send({ type: "start" });
+  setLoading(els.playAgain, true);
+  if (!send({ type: "start" })) setLoading(els.playAgain, false);
 });
 
 els.backRoom.addEventListener("click", () => backToRoom());
@@ -561,6 +649,16 @@ async function boot() {
   state.me = getUser();
   els.code.textContent = ROOM_ID;
   connect();
+
+  // 15 秒还没收到 welcome：说明连接没有建立，给出明确的失败交代（后台仍在自动重连）
+  window.setTimeout(() => {
+    if (state.room || state.fatal) return;
+    els.loading?.classList.add("hidden");
+    els.errorTitle.textContent = "连接超时";
+    els.errorText.textContent = "暂时连不上这个房间，可能是网络不稳定。可以返回大厅重新进入，页面也会继续尝试重连。";
+    els.error.classList.remove("hidden");
+  }, 15000);
 }
 
 boot();
+

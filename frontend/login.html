@@ -3,53 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070810" />
   <title>登录 · 多人游戏平台</title>
   <link rel="stylesheet" href="/assets/css/app.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true"></span>
-        <span>多人游戏平台</span>
-      </a>
-      <nav class="nav" aria-label="主导航">
-        <a class="nav-link" href="/">游戏大厅</a>
-      </nav>
-      <div class="topbar-right" data-auth-slot></div>
-    </div>
-  </header>
+  <a class="skip-link" href="#main">跳到主要内容</a>
 
-  <main class="wrap">
-    <section class="auth-panel">
-      <h1>登录</h1>
-      <p class="auth-sub">登录后可以创建房间、和好友一起游戏。</p>
-
-      <form id="login-form" novalidate>
-        <label class="field">
-          <span>用户名</span>
-          <input name="username" autocomplete="username" maxlength="20" required />
-        </label>
-        <label class="field">
-          <span>密码</span>
-          <input name="password" type="password" autocomplete="current-password" maxlength="72" required />
-        </label>
-
-        <p class="form-error hidden" id="form-error" role="alert"></p>
-        <button class="btn btn-primary btn-block" type="submit" id="submit-btn">登录</button>
-      </form>
-
-      <p class="auth-alt">还没有账号？<a href="/register.html">注册一个</a></p>
-      <p class="auth-alt muted">不登录也可以在大厅浏览游戏。</p>
+  <main class="auth-shell" id="main">
+    <section class="auth-brand">
+      <a class="rail-brand" href="/" aria-label="返回游戏大厅"></a>
+      <div>
+        <p class="auth-brand-title">一间房，<br /><span class="grad-text">几个朋友，立刻开玩。</span></p>
+        <p class="auth-brand-sub">登录后即可创建房间、保存战绩，并把邀请链接发给朋友。</p>
+      </div>
+      <div class="auth-points">
+        <div class="auth-point"><span aria-hidden="true">1</span>创建房间，拿到 6 位房间号</div>
+        <div class="auth-point"><span aria-hidden="true">2</span>朋友登录后凭房间号加入同一局</div>
+        <div class="auth-point"><span aria-hidden="true">3</span>对局结束自动写入个人战绩</div>
+      </div>
     </section>
-  </main>
 
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>多人游戏平台</span>
-      <a href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+    <div class="auth-form-wrap">
+      <div class="auth-panel">
+        <p class="eyebrow">Welcome back</p>
+        <h1>登录</h1>
+        <p class="auth-sub">登录后可以创建房间、和好友一起游戏。</p>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-username">用户名</label>
+            <input id="login-username" name="username" autocomplete="username" maxlength="20" required autofocus />
+          </div>
+          <div class="field">
+            <label for="login-password">密码</label>
+            <div class="field-control">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="72" required />
+              <button class="field-action" type="button" data-toggle-password aria-label="显示密码" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.7 3.6" />
+                  <path d="M6.2 6.9A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.2-.93" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  <path d="m2 2 20 20" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="form-error hidden" id="form-error" role="alert"></p>
+          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">登录</button>
+        </form>
+
+        <p class="auth-alt">还没有账号？<a href="/register.html">注册一个</a></p>
+        <p class="auth-alt muted">不登录也可以在大厅浏览游戏。</p>
+      </div>
     </div>
-  </footer>
+  </main>
 
   <script type="module" src="/assets/js/login.js"></script>
 </body>

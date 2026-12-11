@@ -1,10 +1,21 @@
 import { apiSend } from "./api.js";
 import { initTopbar } from "./auth.js";
+import {
+  clearFieldError,
+  markFieldValid,
+  setLoading,
+  shake,
+  showFieldError,
+  toast,
+} from "./ui.js";
+import "./fx.js";
 
 const els = {
   form: document.querySelector("#login-form"),
   error: document.querySelector("#form-error"),
   button: document.querySelector("#submit-btn"),
+  username: document.querySelector("#login-username"),
+  password: document.querySelector("#login-password"),
 };
 
 function safeNext() {
@@ -18,29 +29,71 @@ function showError(message) {
   els.error.classList.remove("hidden");
 }
 
-els.form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+function hideError() {
   els.error.classList.add("hidden");
+  els.error.textContent = "";
+}
 
-  const data = new FormData(els.form);
-  const username = String(data.get("username") || "").trim();
-  const password = String(data.get("password") || "");
+function validate() {
+  let first = null;
 
-  if (!username || !password) {
-    showError("请输入用户名和密码");
-    return;
+  const username = els.username.value.trim();
+  if (!username) {
+    showFieldError(els.username, "请输入用户名");
+    first = first || els.username;
+  } else {
+    markFieldValid(els.username);
   }
 
-  els.button.disabled = true;
-  els.button.textContent = "登录中…";
+  const password = els.password.value;
+  if (!password) {
+    showFieldError(els.password, "请输入密码");
+    first = first || els.password;
+  } else {
+    markFieldValid(els.password);
+  }
+
+  if (first) {
+    first.focus({ preventScroll: false });
+    shake(els.form);
+    return false;
+  }
+  return true;
+}
+
+for (const input of [els.username, els.password]) {
+  input.addEventListener("input", () => {
+    if (input.closest(".field")?.classList.contains("is-invalid")) clearFieldError(input);
+  });
+}
+
+els.form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  hideError();
+  if (!validate()) return;
+
+  const username = els.username.value.trim();
+  const password = els.password.value;
+
+  setLoading(els.button, true);
   try {
     await apiSend("/api/auth/login", { body: { username, password } });
-    location.href = safeNext();
+    toast("登录成功，正在进入…", { kind: "success", duration: 1400 });
+    window.setTimeout(() => {
+      location.href = safeNext();
+    }, 260);
   } catch (err) {
     showError(err.message);
-    els.button.disabled = false;
-    els.button.textContent = "登录";
+    toast(err.message, { kind: "error" });
+    // 服务端拒绝时不要保留“已通过校验”的绿色描边，避免和错误提示矛盾
+    clearFieldError(els.username);
+    clearFieldError(els.password);
+    shake(els.form);
+    setLoading(els.button, false);
+    els.password.focus({ preventScroll: true });
+    els.password.select();
   }
 });
 
 initTopbar();
+

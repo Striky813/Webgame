@@ -4,12 +4,16 @@
 
 import { apiGet, apiSend, setText } from "./api.js";
 import { getUser, initTopbar } from "./auth.js";
+import { setLoading, setStaggerIndex, toast } from "./ui.js";
+import "./fx.js";
 
 const STATUS_TEXT = {
   available: "可进入",
   developing: "开发中",
   disabled: "已停用",
 };
+
+const ROOM_STATUS_TEXT = { waiting: "等待中", playing: "游戏中", finished: "已结束" };
 
 const els = {
   detail: document.querySelector("#detail"),
@@ -33,6 +37,8 @@ const els = {
 
 let currentGame = null;
 let roomTimer = null;
+let roomKey = "";
+const seenRooms = new Set();
 
 function playersLabel(game) {
   return game.min_players === game.max_players
@@ -64,19 +70,21 @@ function render(game) {
   }
 
   if (game.status === "available") {
-    setText(els.playHint, "创建或加入下方房间即可开始游戏。");
+    setText(els.playHint, "创建房间，或加入左侧列表里的房间。");
   } else {
     setText(els.playHint, "游戏逻辑仍在开发中，暂时只能创建房间测试联机。");
   }
 
   setText(els.createHint, `单房间最多 ${game.max_players} 人`);
+  window.dispatchEvent(new Event("fx:refresh"));
   loadRooms();
   roomTimer = window.setInterval(loadRooms, 5000);
 }
 
-function roomRow(room) {
+function roomRow(room, index, isNew) {
   const row = document.createElement("div");
-  row.className = "room-row";
+  row.className = `room-row${isNew ? " is-new" : ""}`;
+  setStaggerIndex(row, index);
 
   const main = document.createElement("div");
   main.className = "room-row-main";
@@ -96,7 +104,7 @@ function roomRow(room) {
   const status = document.createElement("span");
   status.className = "status-pill status-pill-sm";
   status.dataset.status = room.status;
-  status.textContent = { waiting: "等待中", playing: "游戏中", finished: "已结束" }[room.status] ?? room.status;
+  status.textContent = ROOM_STATUS_TEXT[room.status] ?? room.status;
 
   main.append(code, host, count, status);
 
@@ -116,15 +124,34 @@ function roomRow(room) {
   return row;
 }
 
+function renderRooms(rooms) {
+  const list = els.roomList;
+  const empty = rooms.length === 0;
+
+  list.classList.toggle("hidden", empty);
+  els.roomEmpty.classList.toggle("hidden", !empty);
+  setText(els.roomCount, rooms.length ? `${rooms.length} 个房间` : "");
+
+  // 内容没变就不重建，避免每 5 秒刷新打断 hover / 键盘焦点
+  const key = rooms
+    .map((room) => `${room.id}:${room.player_count}:${room.status}:${room.host_nickname}`)
+    .join("|");
+  if (key === roomKey) return;
+  roomKey = key;
+
+  list.replaceChildren();
+  rooms.forEach((room, index) => {
+    const isNew = !seenRooms.has(room.id);
+    seenRooms.add(room.id);
+    list.append(roomRow(room, index, isNew));
+  });
+}
+
 async function loadRooms() {
   if (!currentGame) return;
   try {
     const rooms = await apiGet(`/api/rooms?game=${encodeURIComponent(currentGame.slug)}`);
-    els.roomList.replaceChildren();
-    els.roomList.classList.toggle("hidden", rooms.length === 0);
-    els.roomEmpty.classList.toggle("hidden", rooms.length > 0);
-    setText(els.roomCount, rooms.length ? `${rooms.length} 个房间` : "");
-    for (const room of rooms) els.roomList.append(roomRow(room));
+    renderRooms(rooms);
   } catch (err) {
     console.error("[detail] 房间列表加载失败", err);
   }
@@ -138,8 +165,7 @@ els.createBtn.addEventListener("click", async () => {
     return;
   }
 
-  els.createBtn.disabled = true;
-  els.createBtn.textContent = "创建中…";
+  setLoading(els.createBtn, true);
   try {
     const data = await apiSend("/api/rooms", { body: { game_slug: currentGame.slug } });
     location.href = `/room.html?id=${encodeURIComponent(data.id)}`;
@@ -148,6 +174,7 @@ els.createBtn.addEventListener("click", async () => {
     try {
       const mine = await apiGet("/api/rooms/mine");
       if (mine.room) {
+        toast("你已经在房间里，正在进入…", { kind: "info", duration: 1600 });
         location.href = `/room.html?id=${encodeURIComponent(mine.room.id)}`;
         return;
       }
@@ -155,8 +182,8 @@ els.createBtn.addEventListener("click", async () => {
       /* 忽略 */
     }
     setText(els.createHint, err.message);
-    els.createBtn.disabled = false;
-    els.createBtn.textContent = "创建房间";
+    toast(err.message, { kind: "error" });
+    setLoading(els.createBtn, false);
   }
 });
 
@@ -183,3 +210,4 @@ window.addEventListener("beforeunload", () => {
 
 load();
 initTopbar();
+
